@@ -79,24 +79,22 @@ impl TarFileHeader {
             return None;
         }
 
-        // Use chrono to convert
-        use chrono::{Datelike, TimeZone, Timelike, Utc};
-        if let Some(dt) = Utc.timestamp_opt(self.mtime as i64, 0).single() {
-            let year = dt.year() as u16;
-            let month = dt.month() as u16;
-            let day = dt.day() as u16;
-            let hour = dt.hour() as u16;
-            let minute = dt.minute() as u16;
-            let second = dt.second() as u16;
+        let ts = jiff::Timestamp::from_second(self.mtime as i64).ok()?;
+        let dt = ts.to_zoned_datetime(jiff::tz::TimeZone::UTC);
+        let year = dt.year();
+        if year >= 1980 {
+            let month = u16::from(dt.month() as u8);
+            let day = u16::from(dt.day() as u8);
+            let hour = u16::from(dt.hour() as u8);
+            let minute = u16::from(dt.minute() as u8);
+            let second = u16::from(dt.second() as u8);
 
-            if year >= 1980 {
-                // DOS datetime format: date in high 16 bits, time in low 16 bits
-                let dos_date = ((year - 1980) << 9) | (month << 5) | day;
-                let dos_time = (hour << 11) | (minute << 5) | (second / 2);
-                // Combine into u32: date in high word, time in low word
-                let combined = ((dos_date as u32) << 16) | (dos_time as u32);
-                return Some(DosDateTime::new(combined));
-            }
+            // DOS datetime format: date in high 16 bits, time in low 16 bits
+            let dos_date = (((year - 1980) as u16) << 9) | (month << 5) | day;
+            let dos_time = (hour << 11) | (minute << 5) | (second / 2);
+            // Combine into u32: date in high word, time in low word
+            let combined = (u32::from(dos_date) << 16) | u32::from(dos_time);
+            return Some(DosDateTime::new(combined));
         }
         None
     }

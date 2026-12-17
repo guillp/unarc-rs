@@ -14,7 +14,6 @@ exclude = ["src/**/exe/**", "src/**/disasm/**"]
 log = "0.4.35"
 crc32fast = "1.5.4"
 crc16 = "0.4.0"
-chrono = "0.4.45"
 delharc = "0.8.0"
 salzweg = "0.1.4"
 bitstream-io = "4.10.0"
@@ -41,6 +40,7 @@ lzma-rust2 = { version = "0.25.0", default-features = false, features = ["std", 
 ruzstd = { version = "0.9.1", default-features = false, features = ["std", "hash"] }
 blowfish = "0.10.0"
 sha1 = "0.11"
+jiff = "1.1.1"
 
 [dev-dependencies]
 pretty_assertions = "1.4.1"
