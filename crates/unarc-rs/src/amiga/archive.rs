@@ -1,7 +1,8 @@
 use std::collections::{HashMap, HashSet};
 use std::io::{Read, Seek, SeekFrom};
 
-use chrono::{Datelike, Duration, NaiveDate, Timelike};
+use jiff::civil::{Date, DateTime, Time};
+use jiff::Span;
 
 use crate::date_time::DosDateTime;
 use crate::error::{ArchiveError, Result};
@@ -102,14 +103,22 @@ fn modified(block: &[u8]) -> Option<DosDateTime> {
     if minutes >= 1440 || ticks >= 3000 {
         return None;
     }
-    let date = NaiveDate::from_ymd_opt(1978, 1, 1)?.checked_add_signed(Duration::days(i64::from(days)))?;
+    let epoch = Date::new(1978, 1, 1).ok()?;
+    let span = Span::new().try_days(i64::from(days)).ok()?;
+    let date = epoch.checked_add(span).ok()?;
     if !(1980..=2107).contains(&date.year()) {
         // The unified API's DOS timestamp cannot represent the full Amiga epoch.
         return None;
     }
-    let date_word = ((date.year() - 1980) as u16) << 9 | (date.month() as u16) << 5 | date.day() as u16;
-    let time = date.and_hms_opt(minutes / 60, minutes % 60, ticks / 50)?;
-    let time_word = (time.hour() as u16) << 11 | (time.minute() as u16) << 5 | (time.second() as u16 / 2);
+    let date_word = ((date.year() - 1980) as u16) << 9 | (date.month() as u16) << 5 | (date.day() as u16);
+    let time = Time::new(
+        i8::try_from(minutes / 60).ok()?,
+        i8::try_from(minutes % 60).ok()?,
+        i8::try_from(ticks / 50).ok()?,
+        0,
+    ).ok()?;
+    let datetime = DateTime::from_parts(date, time);
+    let time_word = (u16::from(datetime.hour() as u8) << 11) | (u16::from(datetime.minute() as u8) << 5) | (u16::from(datetime.second() as u8) / 2);
     Some(DosDateTime::from((date_word, time_word)))
 }
 
