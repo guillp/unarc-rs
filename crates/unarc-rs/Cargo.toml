@@ -14,8 +14,8 @@ exclude = ["src/**/exe/**", "src/**/disasm/**"]
 log = "0.4.35"
 crc32fast = "1.5.4"
 crc16 = "0.4.0"
-chrono = "0.4.45"
-delharc = "0.8.0"
+jiff = "1"
+delharc = { version = "0.9.0", git = "https://github.com/guillp/rust-delharc", rev = "74d5b396ea95003591edbae26e29bddf1ad396b9" }
 salzweg = "0.1.4"
 bitstream-io = "4.10.0"
 # zip's default features except "zstd", which builds the C zstd library (see the `zstd` feature)

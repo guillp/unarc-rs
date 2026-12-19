@@ -10,7 +10,7 @@ use std::marker::PhantomData;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use chrono::{Datelike, Local, TimeZone, Timelike};
+use jiff::{tz::TimeZone, Timestamp};
 use rars::{ArchiveMember, ArchiveMemberDetail, ArchiveReadOptions, ArchiveReader};
 
 use crate::date_time::DosDateTime;
@@ -646,12 +646,15 @@ fn compression_method(member: &ArchiveMember) -> String {
 
 /// Converts a RAR5 (UTC) timestamp to a DOS timestamp, which is local time by convention.
 fn unix_to_dos(unix_secs: u32) -> Option<DosDateTime> {
-    let dt = Local.timestamp_opt(i64::from(unix_secs), 0).single()?;
+    let dt = Timestamp::from_second(i64::from(unix_secs))
+        .ok()?
+        .to_zoned_datetime(TimeZone::system())
+        .datetime();
     let year = u32::try_from(dt.year()).ok()?;
     if !(1980..=2107).contains(&year) {
         return None;
     }
-    let date = ((year - 1980) << 9) | (dt.month() << 5) | dt.day();
-    let time = (dt.hour() << 11) | (dt.minute() << 5) | (dt.second() / 2);
+    let date = ((year - 1980) << 9) | ((dt.month() as u32) << 5) | (dt.day() as u32);
+    let time = ((dt.hour() as u32) << 11) | ((dt.minute() as u32) << 5) | ((dt.second() as u32) / 2);
     Some(DosDateTime::new((date << 16) | time))
 }
