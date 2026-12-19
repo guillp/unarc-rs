@@ -4,7 +4,6 @@
 
 use std::io::{Read, Seek};
 
-use chrono::{Datelike, Timelike};
 use delharc::header::LhaHeader;
 use delharc::LhaDecodeReader;
 
@@ -42,11 +41,11 @@ impl LhaFileHeader {
         let date_time = modified.to_naive_utc().map(|dt| {
             // Convert to DOS datetime format
             let year = dt.year() as u32;
-            let month = dt.month();
-            let day = dt.day();
-            let hour = dt.hour();
-            let minute = dt.minute();
-            let second = dt.second();
+            let month = dt.month() as u32;
+            let day = dt.day() as u32;
+            let hour = dt.hour() as u32;
+            let minute = dt.minute() as u32;
+            let second = dt.second() as u32;
 
             // DOS date format: bits 0-4: day, 5-8: month, 9-15: year-1980
             // DOS time format: bits 0-4: second/2, 5-10: minute, 11-15: hour

@@ -1,7 +1,7 @@
 use std::collections::{HashSet, VecDeque};
 use std::io::{Read, Seek, SeekFrom};
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 
 use crate::date_time::DosDateTime;
 use crate::error::{ArchiveError, Result};
@@ -78,7 +78,7 @@ fn atari_st(byte: u8) -> char {
 fn dos_time(date: u16, time: u16) -> Option<DosDateTime> {
     let (year, month, day) = (1980 + i32::from(date >> 9), u32::from((date >> 5) & 0x0F), u32::from(date & 0x1F));
     let (hour, minute, second) = (time >> 11, (time >> 5) & 0x3F, (time & 0x1F) * 2);
-    if date == 0 || hour > 23 || minute > 59 || second > 59 || NaiveDate::from_ymd_opt(year, month, day).is_none() {
+    if date == 0 || hour > 23 || minute > 59 || second > 59 || Date::new(year as i16, month as i8, day as i8).is_err() {
         return None;
     }
     Some(DosDateTime::from((date, time)))

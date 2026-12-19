@@ -45,7 +45,7 @@ fn corrupt_root_directory_and_names_are_rejected() {
 
 #[test]
 fn invalid_timestamps_are_missing_not_fatal() {
-    // days (beyond chrono's range), minutes >= 1440, ticks >= 3000
+    // days (beyond jiff's range), minutes >= 1440, ticks >= 3000
     for (word, value) in [(105, u32::MAX), (106, 1440), (107, 3000)] {
         let mut data = common::image(1, 512, 16);
         let header = &mut data[4 * 512..5 * 512];

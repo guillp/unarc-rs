@@ -3,7 +3,7 @@
 
 use std::collections::VecDeque;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 
 use crate::date_time::DosDateTime;
 use crate::error::Result;
@@ -101,7 +101,7 @@ pub(super) fn read(image: &Image, visited: &mut Visited, first_map: u16, size: u
 fn time_stamp(stamp: &[u8]) -> Option<DosDateTime> {
     let (day, month, year, hour, minute, second) = (stamp[0], stamp[1], stamp[2], stamp[3], stamp[4], stamp[5]);
     let year = if year >= 80 { 1900 + i32::from(year) } else { 2000 + i32::from(year) };
-    if year > 2079 || hour > 23 || minute > 59 || second > 59 || NaiveDate::from_ymd_opt(year, u32::from(month), u32::from(day)).is_none() {
+    if year > 2079 || hour > 23 || minute > 59 || second > 59 || Date::new(year as i16, month as i8, day as i8).is_err() {
         return None;
     }
     let date = ((year - 1980) as u16) << 9 | u16::from(month) << 5 | u16::from(day);
